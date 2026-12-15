@@ -81,24 +81,24 @@ representative.
 
 ### Summary
 
-| Test     | VUs (peak) | Requests | Failed | p95 latency | Threshold    | Result  |
-|----------|-----------|----------|--------|-------------|--------------|---------|
-| Load     | 10        | 2,195    | 0.00%  | 128 ms      | < 500 ms     | pass    |
-| Stress   | 25        | 1,922    | 0.05%  | 124 ms      | < 2000 ms    | pass    |
-| Soak     | 5         | 2,979    | 0.00%  | 157 ms      | < 400 ms     | pass    |
-| Spike    | 50        | 2,188    | 0.00%  | 177 ms      | < 1000 ms    | pass    |
-| Weighted | 10        | 2,177    | 0.00%  | 149 ms      | per-endpoint | pass    |
+| Test     | VUs (peak) | Requests | Failed | p95 latency | Threshold    | Result     |
+|----------|-----------|----------|--------|-------------|--------------|------------|
+| Load     | 10        | 2,195    | 0.00%  | 128 ms      | < 500 ms     | ✅ pass    |
+| Stress   | 25        | 1,922    | 0.05%  | 124 ms      | < 2000 ms    | ✅ pass    |
+| Soak     | 5         | 2,979    | 0.00%  | 157 ms      | < 400 ms     | ✅ pass    |
+| Spike    | 50        | 2,188    | 0.00%  | 177 ms      | < 1000 ms    | ✅ pass    |
+| Weighted | 10        | 2,177    | 0.00%  | 149 ms      | per-endpoint | ✅ pass    |
 
 ## What the numbers mean
 
-### Load test: normal traffic
+### Load test: normal traffic ✅
 
 Ten virtual users made 2,195 requests in 5 minutes. All requests succeeded.
 p95 was 128 ms. This means 95% of requests finished in less than 128 ms. The
 limit is 500 ms. The average was 108 ms. The site handled normal traffic
 easily.
 
-### Stress test: higher load
+### Stress test: higher load ✅
 
 The test reached 25 virtual users. It made 1,922 requests. One request failed
 (0.05%). The error was "An existing connection was forcibly closed by the
@@ -109,21 +109,21 @@ waited for the socket to time out. All other iterations took about 1.1
 seconds. The 17 "interrupted iterations" at the end are normal. They are
 requests that k6 stopped during the 30-second graceful stop.
 
-### Soak test: long run
+### Soak test: long run ✅
 
 Five virtual users ran for 12 minutes. They made 2,979 requests with zero
 failures. p95 was 157 ms. The average was 117 ms. There was no slowdown over
 time. There was no memory leak. There was no creeping latency. This is a good
 soak result.
 
-### Spike test: sudden surge
+### Spike test: sudden surge ✅
 
 Traffic went from 5 to 50 virtual users in 10 seconds. Then it went back down.
 The test made 2,188 requests with zero failures. p95 was 177 ms. The slowest
 request took 391 ms. The site did not slow down much during the spike. The
 site handled a 10x traffic jump without problems.
 
-### Weighted test: mixed traffic
+### Weighted test: mixed traffic ✅
 
 Ten virtual users ran for 5 minutes. They made 2,177 requests across four
 endpoints. The traffic split was 70 / 20 / 8 / 2. All four endpoints passed
@@ -135,21 +135,24 @@ confirms that the mix was applied.
 
 ## Notes on these results
 
-- The stress test passed easily. It did not stress the site. 25 VUs is a small
-  load for a public demo site. A real stress test must push until thresholds
-  fail. That is how you find the breaking point. Use the commented "real"
-  stages (200 VUs). Or use higher values on your own target.
-- One network error in the stress test is not a site problem. TCP resets occur
-  on the internet. The stress threshold allows 5% errors. This prevents a
-  single reset from failing the run.
-- Interrupted iterations at the end of a test are normal. They are requests
-  that were in flight during the graceful-stop window. To get zero interrupted
-  iterations, increase `gracefulStop`.
-- The stress output shows `vus max=20` but the target was 25. This is a
-  sampling effect. k6 reaches 25 VUs at the end of the 3-minute ramp. It then
-  starts the ramp-down immediately. The periodic VU sampler mostly caught 20.
-  The value `vus_max=25` in the same output confirms the correct target.
-- To see request counts per endpoint in the weighted test, add
+- **The stress test passed easily. It did not stress the site.** 25 VUs is a
+  small load for a public demo site. A real stress test must push until
+  thresholds fail. That is how you find the breaking point. Use the commented
+  "real" stages (200 VUs). Or use higher values on your own target.
+- **One network error in the stress test is not a site problem.** TCP resets
+  occur on the internet. The stress threshold allows 5% errors. This prevents
+  a single reset from failing the run.
+- **Interrupted iterations at the end of a test are normal.** They are
+  requests that were in flight during the graceful-stop window. To get zero
+  interrupted iterations, increase `gracefulStop`.
+- **The k6 terminal output for the stress test shows `vus ... max=20`, even
+  though the script was configured for 25 VUs.** This is a sampling effect.
+  k6 reaches 25 VUs at the end of the 3-minute ramp. It then starts the
+  ramp-down immediately. The periodic VU sampler mostly caught 20. The same
+  output also shows `vus_max ... max=25`, which confirms the configured target
+  was correct. The README summary table above uses the configured peak (25),
+  not the sampled value.
+- **To see request counts per endpoint in the weighted test,** add
   `--summary-trend-stats "count"`. Or add a custom `Counter` for each tag.
 
 ## k6 vs JMeter
