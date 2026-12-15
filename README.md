@@ -1,7 +1,7 @@
 # k6 minimal test demo
 
 Five small k6 scripts, all targeting Grafana's public demo site
-https://quickpizza.grafana.com — the official replacement for test.k6.io.
+https://quickpizza.grafana.com - the official replacement for test.k6.io.
 
 | File                | What it does                                        |
 |---------------------|-----------------------------------------------------|
@@ -34,7 +34,7 @@ Each run prints a summary with request duration, failure rate, and threshold pas
 ## How k6 runs your test
 
 k6 runs each virtual user (VU) in parallel, like separate people. Inside one VU,
-requests happen one after another — it waits for each response before starting the
+requests happen one after another - it waits for each response before starting the
 next. So 10 VUs with `sleep(1)` means at most about 10 requests per second, because
 every VU is resting between its own requests. To send several requests at once
 from a single VU, use `http.batch()`. Scenarios in a script also run in parallel
@@ -64,11 +64,11 @@ To run against your own target:
 ## Notes
 
 - `sleep(1)` in every default function caps the request rate per VU. Do not
-  remove it — without it, even 10 VUs becomes far more aggressive than expected.
+  remove it - without it, even 10 VUs becomes far more aggressive than expected.
 - The weighted test splits traffic 70 / 20 / 8 / 2 across four endpoints
   (`/`, `/api/json`, `/api/quotes`, `/api/config`). Change the `weight` values
   in the `ENDPOINTS` array to adjust the mix; the total does not have to be 100.
-- Thresholds are deliberately loose in the stress and spike tests — the point
+- Thresholds are deliberately loose in the stress and spike tests - the point
   is to observe behavior under pressure, not to pass a strict SLA.
 - `https://quickpizza.grafana.com` is a shared public service. Avoid high-load
   runs against it; use it for learning and small demos only.
@@ -93,17 +93,17 @@ is representative.
 
 **Load test - normal traffic.** Ten virtual users made 2,195 requests over
 5 minutes and every single one succeeded. p95 was 128 ms, meaning 95% of
-requests finished in under 128 ms — well under the 500 ms limit. Average was
+requests finished in under 128 ms - well under the 500 ms limit. Average was
 108 ms. This is a healthy result: the site handled expected traffic easily.
 
 **Stress test - pushing harder.** Peak of 25 virtual users, 1,922 requests.
 One request failed (0.05%) with the error "An existing connection was forcibly
-closed by the remote host" — that's a TCP reset from the network, not the site
+closed by the remote host" - that's a TCP reset from the network, not the site
 returning an error. p95 was 124 ms, so even under peak load, 95% of requests
 were still fast. One iteration took 2 minutes 19 seconds because it was the
 one that hit the network reset and had to wait for the socket to time out;
 everything else stayed around 1.1 s. The 17 "interrupted iterations" at the
-end are normal — they're requests caught by k6's 30-second graceful stop when
+end are normal - they're requests caught by k6's 30-second graceful stop when
 the ramp-down finished.
 
 **Soak test - long run.** Five virtual users for 12 minutes, 2,979 requests,
@@ -113,7 +113,7 @@ run looks like.
 
 **Spike test - sudden surge.** Traffic jumped from 5 to 50 virtual users in
 10 seconds, then back down. 2,188 requests, zero failures. p95 was 177 ms and
-the slowest request was 391 ms — no dramatic slowdown during the spike. The
+the slowest request was 391 ms - no dramatic slowdown during the spike. The
 site absorbed a 10× traffic jump without breaking a sweat.
 
 **Weighted test - mixed traffic.** Ten virtual users for 5 minutes, 2,177
@@ -121,7 +121,7 @@ requests spread across four endpoints at 70 / 20 / 8 / 2. All four endpoints
 passed their own latency thresholds, each around 140–150 ms at p95. Because
 all four show stats in the summary, all four were definitely hit. The summary
 does not print per-endpoint request counts, so the exact split isn't visible
-here — but the thresholds passing on every tag confirms the mix was applied.
+here - but the thresholds passing on every tag confirms the mix was applied.
 
 ### Things worth knowing about these results
 
